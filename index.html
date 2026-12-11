@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Mural dos Campeões · CitieChamp 2026</title>
+  <link rel="preload" href="assets/fontes/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="mural.css">
+  <script defer src="mural.js"></script>
+</head>
+<body>
+  <main class="mural">
+    <header><span class="brand"><span class="brand-mark" aria-hidden="true">✦</span> CITIECHAMP</span><h1>Mural dos Campeões</h1><span class="season">Temporada <b>2026</b></span><button class="som" type="button" aria-pressed="true" hidden>♪ Som</button></header>
+    <section class="stage" aria-label="Conquista selecionada">
+      <div class="numeral" aria-hidden="true"></div>
+      <div class="person" aria-hidden="true"></div>
+      <article class="story">
+        <div class="cup-label"><img class="cup-symbol" alt="" hidden><span class="cup"></span></div>
+        <h2 class="name"></h2><div class="period"></div><p class="summary"></p>
+      </article>
+      <aside class="team"><span class="team-label"></span><div class="team-mark" aria-hidden="true"></div><h3></h3></aside>
+      <button class="arrow previous" aria-label="Conquista anterior">‹</button>
+      <button class="arrow next" aria-label="Próxima conquista">›</button>
+    </section>
+    <div class="toast" aria-live="polite"><span class="toast-disco" aria-hidden="true">♪</span><span><small>Tocando agora</small><strong></strong><span class="toast-info"></span></span></div>
+    <nav aria-label="Escolher conquista"></nav>
+    <p class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <noscript>Ative o JavaScript para navegar pelas quatro conquistas.</noscript>
+</body>
+</html>
