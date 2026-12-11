@@ -147,7 +147,7 @@ function mostrar(indice, direcao = 0) {
   equipe.dataset.texto = c.equipe;
   equipe.replaceChildren(Object.assign(document.createElement('span'), { className: 'cheio', textContent: c.equipe }));
   botoes.forEach((b, i) => b.setAttribute('aria-current', i === ativa ? 'true' : 'false'));
-  el('[role=status]').textContent = c.copa + '. ' + c.tecnico + ', ' + c.equipe + '.';
+  el('p[role=status]').textContent = c.copa + '. ' + c.tecnico + ', ' + c.equipe + '.';
   animar(direcao);
   reposicionarHolofote();
 }
@@ -156,7 +156,8 @@ function mover(passo) { mostrar(ativa + passo, passo); }
 el('.previous').addEventListener('click', () => mover(-1));
 el('.next').addEventListener('click', () => mover(1));
 document.addEventListener('keydown', evento => {
-  if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
+  // Na tela de abertura a tecla só dá início, para o mural abrir sempre na conquista mais recente.
+  if (evento.altKey || evento.ctrlKey || evento.metaKey || !el('.inicio').hidden) return;
   if (evento.key === 'ArrowLeft' || evento.key === 'ArrowRight') {
     evento.preventDefault();
     mover(evento.key === 'ArrowRight' ? 1 : -1);
@@ -232,7 +233,7 @@ const trilha = [
   { arquivo: 'assets/musicas/the-nights.mp3', titulo: 'The Nights', artista: 'Avicii', jogo: 'FIFA 15' }
 ];
 const audio = new Audio();
-audio.volume = 0.35;
+audio.volume = 0.2;
 const botaoSom = el('.som');
 const toast = el('.toast');
 let faixa = -1;
@@ -246,6 +247,9 @@ function tocar(indice) {
   if (botaoSom.getAttribute('aria-pressed') === 'true') audio.play().catch(() => {});
 }
 audio.addEventListener('ended', () => tocar(faixa + 1));
+// O disco gira só enquanto o som sai de verdade.
+for (const [evento, girando] of [['playing', true], ['pause', false], ['waiting', false], ['emptied', false]])
+  audio.addEventListener(evento, () => document.documentElement.classList.toggle('tocando', girando));
 audio.addEventListener('error', () => {
   if (++falhas < trilha.length) tocar(faixa + 1);
 });
@@ -266,10 +270,29 @@ botaoSom.addEventListener('click', () => {
   botaoSom.setAttribute('aria-pressed', String(ligar));
   if (ligar) audio.play().catch(() => {}); else audio.pause();
 });
-// O navegador só libera som depois do primeiro gesto; tenta já e repete no primeiro clique ou tecla.
-const liberar = evento => {
-  if (evento.target !== botaoSom && audio.paused && botaoSom.getAttribute('aria-pressed') === 'true') audio.play().catch(() => {});
-};
-document.addEventListener('pointerdown', liberar, { once: true });
-document.addEventListener('keydown', liberar, { once: true });
 tocar(0);
+
+// Tela de abertura: o navegador só libera som com um gesto do visitante, então o mural começa com ele.
+const inicio = el('.inicio');
+function comecar() {
+  if (inicio.dataset.saindo) return;
+  inicio.dataset.saindo = 'sim';
+  inicio.style.pointerEvents = 'none';
+  if (botaoSom.getAttribute('aria-pressed') === 'true') audio.play().catch(() => {});
+  inicio.animate([{ opacity: 1 }, { opacity: 0 }], { duration: movimentoReduzido.matches ? 0 : 450, easing: 'ease-out', fill: 'forwards' })
+    .finished.then(() => { inicio.hidden = true; });
+  primeira = true;
+  animar(0);
+}
+inicio.addEventListener('click', comecar);
+// Os loaders ficam até a página, as fontes e o retrato da primeira tela carregarem; o mínimo evita um piscar.
+const carregou = new Promise(fim => (document.readyState === 'complete' ? fim() : addEventListener('load', fim, { once: true })));
+const retratoPronto = () => {
+  const img = pessoa.querySelector('img');
+  return img ? img.decode().catch(() => {}) : null;
+};
+Promise.all([carregou, document.fonts.ready, new Promise(fim => setTimeout(fim, 900))])
+  .then(retratoPronto)
+  .then(() => inicio.classList.add('pronto'));
+document.addEventListener('keydown', evento => { if (!inicio.hidden && evento.key !== 'Tab') comecar(); });
+inicio.focus();

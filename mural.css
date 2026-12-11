@@ -65,13 +65,55 @@ h1 { font-family: var(--display); font-size: clamp(1.05rem,1.6vw,1.75rem); paddi
   background: #0a0a0ae6; border: 1px solid var(--linha); border-left: 4px solid var(--ouro); box-shadow: 0 14px 34px #0009; backdrop-filter: blur(8px);
   opacity: 0; translate: -24px 0; pointer-events: none; transition: opacity .35s ease-out, translate .35s ease-out; }
 .toast.visivel { opacity: 1; translate: 0 0; }
-.toast-disco { display: grid; place-items: center; width: 46px; aspect-ratio: 1; flex-shrink: 0; border-radius: 50%; background: radial-gradient(circle,var(--ouro) 0 14%,#1c1c1c 15% 62%,var(--ouro) 63% 66%,#1c1c1c 67%); color: transparent; }
+/* Vinil: sulcos, um reflexo que denuncia o giro e o selo dourado no centro */
+.disco { display: inline-block; flex-shrink: 0; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #111 0 7%, var(--ouro) 8% 30%, transparent 31%),
+    conic-gradient(from 20deg, transparent 0 8%, #ffffff38 12%, transparent 18% 58%, #ffffff24 62%, transparent 68%),
+    repeating-radial-gradient(circle, #151515 0 2px, #262626 2px 3px); box-shadow: inset 0 0 0 1px #ffffff1a; }
+.tocando .disco { animation: girar 1.8s linear infinite; }
+@keyframes girar { to { rotate: 1turn; } }
+.som .disco { width: 1.7em; margin-right: .5em; vertical-align: middle; }
+.som { display: inline-flex; align-items: center; }
+.toast-disco { width: 46px; }
 .toast small, .toast strong, .toast-info { display: block; }
 .toast small { color: var(--ouro); font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .toast strong { margin-top: .15em; font: 800 1.35rem/1.1 var(--display); text-transform: uppercase; }
 .toast-info { margin-top: .2em; color: #cfccc2; font-size: .8rem; }
-.arrow { position: absolute; top: 50%; translate: 0 -50%; background: #0000007d; border: 1px solid var(--linha); width: clamp(30px,3vw,52px); aspect-ratio: 1; border-radius: 50%; font: 400 clamp(24px,2.4vw,40px)/.8 Arial,sans-serif; }
-.arrow:hover, nav button:hover { background-color: #2a2a2a; }
+/* Tela "Press Start": o gesto do visitante é o que libera o som no navegador */
+.inicio { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 1.1rem; border: 0; text-align: center;
+  background: radial-gradient(ellipse at 50% 45%, #1c1c1c, #050505 70%); }
+.inicio[hidden] { display: none; }
+.inicio:focus-visible { outline: none; }
+.inicio .brand-mark { color: var(--ouro); font-size: 3rem; line-height: 1; }
+.inicio strong { font: 900 clamp(2.6rem,7vw,7rem)/.9 var(--display); text-transform: uppercase; }
+.inicio-temporada { color: var(--ouro); font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: clamp(.7rem,1vw,1rem); }
+.inicio em { margin-top: 2.2rem; font-style: normal; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: clamp(.72rem,1vw,.95rem); color: #cfccc2; animation: piscar 1.6s ease-in-out infinite; }
+@keyframes piscar { 50% { opacity: .25; } }
+/* Enquanto carrega, os três loaders; com tudo pronto, eles dão lugar ao convite para começar */
+.inicio:not(.pronto) em, .inicio.pronto .loaders { display: none; }
+.loaders { display: flex; gap: 1.6rem; margin-top: 2rem; }
+/* Loader de três formas (círculo, triângulo e quadrado): o traço percorre o contorno e o ponto o persegue */
+.loader { --path: var(--marfim); --dot: var(--ouro); --duration: 3s; --ease: cubic-bezier(.785,.135,.15,.86); position: relative; width: 44px; height: 44px; }
+.loader::before { content: ""; position: absolute; top: 37px; left: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); transform: translate(-18px,-18px); animation: dotRect var(--duration) var(--ease) infinite; }
+.loader svg { display: block; width: 100%; height: 100%; }
+.loader svg :is(rect, polygon, circle) { fill: none; stroke: var(--path); stroke-width: 10px; stroke-linejoin: round; stroke-linecap: round; }
+.loader svg polygon { stroke-dasharray: 145 76 145 76; stroke-dashoffset: 0; animation: pathTriangle var(--duration) var(--ease) infinite; }
+.loader svg rect { stroke-dasharray: 192 64 192 64; stroke-dashoffset: 0; animation: pathRect var(--duration) var(--ease) infinite; }
+.loader svg circle { stroke-dasharray: 150 50 150 50; stroke-dashoffset: 75; animation: pathCircle var(--duration) var(--ease) infinite; }
+.loader.triangle { width: 48px; }
+.loader.triangle::before { left: 21px; transform: translate(-10px,-18px); animation: dotTriangle var(--duration) var(--ease) infinite; }
+@keyframes pathTriangle { 33% { stroke-dashoffset: 74; } 66% { stroke-dashoffset: 147; } 100% { stroke-dashoffset: 221; } }
+@keyframes dotTriangle { 33% { transform: translate(0,0); } 66% { transform: translate(10px,-18px); } 100% { transform: translate(-10px,-18px); } }
+@keyframes pathRect { 25% { stroke-dashoffset: 64; } 50% { stroke-dashoffset: 128; } 75% { stroke-dashoffset: 192; } 100% { stroke-dashoffset: 256; } }
+@keyframes dotRect { 25% { transform: translate(0,0); } 50% { transform: translate(18px,-18px); } 75% { transform: translate(0,-36px); } 100% { transform: translate(-18px,-18px); } }
+@keyframes pathCircle { 25% { stroke-dashoffset: 125; } 50% { stroke-dashoffset: 175; } 75% { stroke-dashoffset: 225; } 100% { stroke-dashoffset: 275; } }
+/* Setas: chevrons finos e discretos, que acendem em dourado */
+.arrow { position: absolute; top: 50%; translate: 0 -50%; width: clamp(36px,3.2vw,56px); height: clamp(64px,7vw,110px); border: 0; background: none; color: var(--marfim); opacity: .4; transition: opacity .25s, color .25s, transform .25s; }
+.arrow::before { content: ""; position: absolute; inset: 0; margin: auto; width: 30%; aspect-ratio: 1; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; translate: -20% 0; }
+.previous::before { rotate: -135deg; translate: 20% 0; }
+.arrow:hover, .arrow:focus-visible { opacity: 1; color: var(--ouro); }
+.next:hover { transform: translateX(4px); } .previous:hover { transform: translateX(-4px); }
+nav button:hover { background-color: #2a2a2a; }
 .previous { left: 1.6%; } .next { right: 1.6%; }
 nav { position: relative; display: grid; grid-template-columns: repeat(4,1fr); padding: 0 4.5%; background: #111111; border-top: 1px solid var(--ouro); }
 nav button { position: relative; text-align: left; border: 0; border-right: 1px solid var(--linha); background: transparent; display: flex; align-items: center; gap: clamp(8px,1.2vw,22px); padding: 0 6%; min-height: clamp(78px,12vh,140px); }
@@ -103,4 +145,4 @@ nav button:not([aria-current=true]) .mini img { filter: grayscale(1); }
   .name { font-size: 3.4rem; } .summary { max-width: 42ch; font-size: .9rem; }
   .arrow { top: 37%; } .som { margin-left: .4rem; padding: .35em .6em; font-size: .58rem; } .toast { bottom: 140px; } nav { padding: 0; grid-template-columns: repeat(2,1fr); } nav button { min-height: 62px; border-bottom: 1px solid var(--linha); }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } .toast { transition: none; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } .toast { transition: none; } .tocando .disco, .inicio em { animation: none; } }
